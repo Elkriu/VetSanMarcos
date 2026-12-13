@@ -1,13 +1,21 @@
 // @vitest-environment jsdom
 
-import { test, expect, beforeEach } from "vitest";
-import { obtenerStock, ingresarStock } from "../datos/stock";
+import { test, expect, vi, afterEach } from "vitest";
+import { actualizarStockApi } from "../datos/productos";
 
-beforeEach(() => localStorage.clear());
+afterEach(() => vi.unstubAllGlobals());
 
-test("ingresarStock suma unidades al stock actual", () => {
-    const nuevo = ingresarStock(1, 5);   
+test("actualizarStockApi guarda el nuevo stock y devuelve el producto actualizado", async () => {
+    const productoActualizado = { id: 1, nombre: "Alimento Premium Perro", stock: 13 };
+    const fetchSimulado = vi.fn().mockResolvedValue(
+        new Response(JSON.stringify(productoActualizado), { status: 200 }),
+    );
+    vi.stubGlobal("fetch", fetchSimulado);
 
-    expect(nuevo[1]).toBe(13);
-    expect(obtenerStock()[1]).toBe(13);
+    const producto = await actualizarStockApi(1, 13);
+
+    const [url, opciones] = fetchSimulado.mock.calls[0];
+    expect(url).toBe("http://localhost:8080/productos/1/stock?stock=13");
+    expect(opciones.method).toBe("PATCH");
+    expect(producto.stock).toBe(13);
 });

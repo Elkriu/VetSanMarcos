@@ -32,7 +32,7 @@ function CarritoProvider({ children }: { children: ReactNode }) {
     };
 
     const cambiarCantidad = (id: number, cantidad: number, maximo?: number) => {
-        const tope = maximo !== undefined ? Math.max(maximo, 1) : cantidad;
+        const tope = Math.max(maximo ?? cantidad, 1);
         const valida = Math.min(Math.max(cantidad, 1), tope);
         guardar(items.map((i) => (i.id === id ? { ...i, cantidad: valida } : i)));
     };

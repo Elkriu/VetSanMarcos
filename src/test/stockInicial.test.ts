@@ -1,13 +1,20 @@
 // @vitest-environment jsdom
 
-import { test, expect, vi } from "vitest";
-import { obtenerStock } from "../datos/stock";
+import { test, expect, vi, afterEach } from "vitest";
+import { listarProductosApi } from "../datos/productos";
 
-test("parte del stock inicial si no hay datos guardados", () => {
+afterEach(() => vi.unstubAllGlobals());
 
-    const lectura = vi.spyOn(Storage.prototype, "getItem").mockReturnValue(null);
+test("listarProductosApi obtiene el stock del catálogo sin requerir sesión", async () => {
+    const catalogo = [{ id: 1, nombre: "Alimento Premium Perro", stock: 8 }];
+    const fetchSimulado = vi.fn().mockResolvedValue(
+        new Response(JSON.stringify(catalogo), { status: 200 }),
+    );
+    vi.stubGlobal("fetch", fetchSimulado);
 
-    expect(obtenerStock()[1]).toBe(8);
+    const productos = await listarProductosApi();
 
-    lectura.mockRestore();
+    const [, opciones] = fetchSimulado.mock.calls[0];
+    expect(opciones.headers.get("Authorization")).toBeNull();
+    expect(productos[0].stock).toBe(8);
 });
